@@ -14,6 +14,8 @@ export class Replica {
   view: Doc;
   engine: Engine;
   rev: number;
+  /** Told about other people's changes, so the cursor can move with its row. */
+  onRemote: ((ops: Op[]) => void) | null = null;
   private confirmed: Doc;
   private inflight: Batch | null = null;
   private queue: Op[] = [];
@@ -81,6 +83,7 @@ export class Replica {
       for (const op of theirs) applyOp(this.view, op);
       this.refresh(theirs);
     } else this.rebase();
+    this.onRemote?.(theirs);
   }
 
   /** After reconnecting: send again whatever was never acknowledged. */
